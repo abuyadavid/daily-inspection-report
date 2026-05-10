@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Daily Inspection Report — Mombasa–Mtwapa A7</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Courier New',monospace;font-size:12px;background:#eceae3;color:#1a1a1a;padding:20px 12px 60px}
+.page{max-width:900px;margin:0 auto}
+.doc-header{background:#0a2342;color:#fff;padding:16px 22px;border-radius:6px 6px 0 0}
+.doc-header .jv{font-size:9px;letter-spacing:0.06em;color:#7aafd4;margin-bottom:4px}
+.doc-header .title{font-size:15px;font-weight:700;letter-spacing:0.04em}
+.doc-header .lot{font-size:10px;color:#aac4de;margin-top:3px}
+.form-body{background:#fff;border:1px solid #0a2342;border-top:none;border-radius:0 0 6px 6px;overflow:hidden}
+.sec-title{background:#1a3a5c;color:#fff;padding:6px 14px;font-size:9px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase}
+.sec-desc{background:#f0f4f8;padding:5px 14px;font-size:10px;color:#3a5070;border-bottom:1px solid #dde4ec;font-style:italic}
+.row-grid{display:grid;border-bottom:1px solid #e0e5ec}
+.fb{padding:7px 12px;border-right:1px solid #e0e5ec}
+.fb:last-child{border-right:none}
+.fl{font-size:9px;font-weight:700;letter-spacing:0.08em;color:#5a6e85;margin-bottom:3px;text-transform:uppercase}
+.fb input,.fb select,.fb textarea{width:100%;border:none;border-bottom:1px solid #c5d0dc;background:transparent;font-family:'Courier New',monospace;font-size:12px;color:#1a1a1a;outline:none;padding-bottom:1px}
+.fb select{cursor:pointer}
+.fb textarea{border:1px solid #c5d0dc;padding:5px;border-radius:2px;resize:vertical;background:#fafbfc}
+.fb input.req,select.req{border-bottom-color:#c0392b}
+.tbl{width:100%;border-collapse:collapse}
+.tbl th{background:#edf1f7;font-size:8.5px;font-weight:700;letter-spacing:0.07em;text-transform:uppercase;padding:5px 6px;border:1px solid #d0d8e4;text-align:center;color:#3a5070}
+.tbl th.left{text-align:left}
+.tbl td{border:1px solid #e0e5ec;padding:3px 5px;vertical-align:middle}
+.tbl td input,.tbl td select{width:100%;border:none;background:transparent;font-family:'Courier New',monospace;font-size:11px;color:#1a1a1a;outline:none;text-align:center}
+.tbl td input.left,.tbl td select.left{text-align:left}
+.tbl tbody tr:nth-child(even){background:#fafbfd}
+.add-btn{display:inline-flex;align-items:center;gap:4px;margin:6px 12px;font-size:10px;color:#1a3a5c;cursor:pointer;border:none;background:none;font-family:'Courier New',monospace;padding:0;letter-spacing:0.04em;text-decoration:underline}
+.add-btn:hover{color:#0a2342}
+.tbl-wrap{overflow-x:auto}
+.labour-grid{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid #e0e5ec}
+.labour-col{padding:10px 14px}
+.labour-col:first-child{border-right:1px solid #e0e5ec}
+.labour-row{display:grid;grid-template-columns:1fr 50px 60px;gap:6px;align-items:center;padding:3px 0;border-bottom:1px solid #f0f0f0}
+.labour-row:last-child{border-bottom:none}
+.labour-label{font-size:11px;color:#1a1a1a}
+.labour-row input{border:none;border-bottom:1px solid #c5d0dc;background:transparent;font-family:'Courier New',monospace;font-size:11px;color:#1a1a1a;outline:none;text-align:center;width:100%}
+.col-head{display:grid;grid-template-columns:1fr 50px 60px;gap:6px;padding:0 0 4px;margin-bottom:3px;border-bottom:2px solid #1a3a5c}
+.col-head span{font-size:8.5px;font-weight:700;letter-spacing:0.07em;text-transform:uppercase;color:#3a5070;text-align:center}
+.col-head span:first-child{text-align:left}
+.badge{display:inline-block;font-size:8px;font-weight:700;background:#e1f5ee;color:#0f6e56;border:1px solid #9ee5c8;border-radius:3px;padding:1px 5px;letter-spacing:0.06em;vertical-align:middle;margin-left:5px}
+.submit-area{padding:20px 22px;border-top:2px solid #0a2342;display:flex;flex-direction:column;gap:10px}
+.btn-submit{background:#0a2342;color:#fff;border:none;padding:13px 28px;font-family:'Courier New',monospace;font-size:12px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;cursor:pointer;border-radius:4px;width:100%}
+.btn-submit:hover{background:#1a3a5c}
+.btn-submit:disabled{background:#7a9ab8;cursor:not-allowed}
+.btn-print{background:transparent;color:#1a3a5c;border:1px solid #1a3a5c;padding:9px 28px;font-family:'Courier New',monospace;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;cursor:pointer;border-radius:4px;width:100%}
+.btn-print:hover{background:#f0f4f8}
+.err-msg{background:#fdf0ef;border:1px solid #e8a09a;color:#922;padding:8px 12px;border-radius:4px;font-size:11px;display:none}
+.success-box{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(10,35,66,0.92);z-index:999;align-items:center;justify-content:center}
+.success-inner{background:#fff;border-radius:8px;padding:36px 32px;max-width:440px;text-align:center}
+.success-inner h2{font-size:16px;color:#0a2342;margin-bottom:10px;letter-spacing:0.04em}
+.success-inner p{font-size:12px;color:#3a5070;line-height:1.7;margin-bottom:16px}
+.success-inner .ref{font-size:14px;font-weight:700;color:#0a2342;background:#edf1f7;padding:8px 16px;border-radius:4px;display:inline-block;margin-bottom:20px;letter-spacing:0.06em}
+.btn-new{background:#0a2342;color:#fff;border:none;padding:10px 24px;font-family:'Courier New',monospace;font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;cursor:pointer;border-radius:4px}
+.val-err{border-bottom-color:#c0392b !important;background:#fff8f7 !important}
+.req-star{color:#c0392b}
+@media print{
+  body{background:#fff;padding:0}
+  .page{max-width:100%}
+  .doc-header{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .sec-title{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .submit-area,.add-btn,.success-box{display:none !important}
+}
+</style>
+</head>
+<body>
+
+<div class="page">
+
+<div class="doc-header">
+  <div class="jv">SARI CONSULTING LTD IN JV WITH SGAPI SRL &amp; OCHIENG ABUODHA &amp; ASSOCIATES (SUB-CONSULTANT)</div>
+  <div class="title">DAILY INSPECTION REPORT</div>
+  <div class="lot">Lot 1: Dualling of Mombasa &ndash; Mtwapa (A7) Road Section &mdash; 13.5 km</div>
+</div>
+
+<div class="form-body">
+
+<!-- ── SECTION 1: REPORT HEADER ── -->
+<div class="sec-title">1 &mdash; Report Header</div>
+
+<div class="row-grid" style="grid-template-columns:130px 1fr 120px 100px 100px">
+  <div class="fb">
+    <div class="fl">Report No. <span class="req-star">*</span></div>
+    <input type="text" id="report_no" placeholder="DIR-001" class="req">
+  </div>
+  <div class="fb">
+    <div class="fl">Section / Location <span class="req-star">*</span></div>
+    <input type="text" id="section" placeholder="e.g. Main Yard, Sta. 2+300–4+500" class="req">
+  </div>
+  <div class="fb">
+    <div class="fl">Date <span class="req-star">*</span></div>
+    <input type="date" id="date" class="req" onchange="setDay()">
+  </div>
+  <div class="fb">
+    <div class="fl">Time From</div>
+    <input type="time" id="time_from" value="08:00">
+  </div>
+  <div class="fb">
+    <div class="fl">Time To</div>
+    <input type="time" id="time_to" value="18:00">
+  </div>
+</div>
+
+<div class="row-grid" style="grid-template-columns:110px 1fr 1fr 120px 1fr">
+  <div class="fb">
+    <div class="fl">Day</div>
+    <input type="text" id="day" readonly style="color:#5a6e85">
+  </div>
+  <div class="fb">
+    <div class="fl">Weather &mdash; AM <span class="req-star">*</span></div>
+    <select id="weather_am" class="req">
+      <option value="">Select...</option>
+      <option>Calm</option><option>Sunny</option><option>Partly Cloudy</option>
+      <option>Overcast</option><option>Light Rain</option><option>Heavy Rain</option>
+      <option>Windy</option><option>Fog</option>
+    </select>
+  </div>
+  <div class="fb">
+    <div class="fl">Weather &mdash; PM <span class="req-star">*</span></div>
+    <select id="weather_pm" class="req">
+      <option value="">Select...</option>
+      <option>Calm</option><option>Sunny</option><option>Partly Cloudy</option>
+      <option>Overcast</option><option>Light Rain</option><option>Heavy Rain</option>
+      <option>Windy</option><option>Fog</option>
+    </select>
+  </div>
+  <div class="fb">
+    <div class="fl">IR No. (if any)</div>
+    <input type="text" id="ir_no" placeholder="e.g. IR-460">
+  </div>
+  <div class="fb">
+    <div class="fl">Inspector's Name <span class="req-star">*</span></div>
+    <input type="text" id="inspector" placeholder="Full name" class="req">
+  </div>
+</div>
+
+<!-- ── SECTION 2: ACTIVITIES ── -->
+<div class="sec-title">2 &mdash; Activities Undertaken</div>
+<div class="sec-desc">Provide chainage and a specific description for each activity. Avoid vague entries.</div>
+
+<div style="padding:8px 12px 2px">
+  <div style="display:grid;grid-template-columns:90px 90px 1fr;gap:0 10px;padding-bottom:4px;border-bottom:2px solid #1a3a5c;margin-bottom:4px">
+    <span style="font-size:8.5px;font-weight:700;letter-spacing:0.07em;text-transform:uppercase;color:#3a5070">Sta. From</span>
+    <span style="font-size:8.5px;font-weight:700;letter-spacing:0.07em;text-transform:uppercase;color:#3a5070">Sta. To</span>
+    <span style="font-size:8.5px;font-weight:700;letter-spacing:0.07em;text-transform:uppercase;color:#3a5070">Activity / Description of Work</span>
+  </div>
+  <div id="act-rows"></div>
+</div>
+<button class="add-btn" onclick="addActivity()" type="button">+ Add Activity Row</button>
+
+<!-- ── SECTION 3: PLANT & EQUIPMENT ── -->
+<div class="sec-title">3 &mdash; Contractor's Plant &amp; Equipment Utilisation</div>
+<div class="sec-desc">W = Working hrs &nbsp;|&nbsp; S = Standby hrs &nbsp;|&nbsp; I = Idle hrs &nbsp;|&nbsp; B/D = Breakdown hrs</div>
+<div class="tbl-wrap" style="padding:0">
+  <table class="tbl">
+    <thead><tr>
+      <th class="left" style="min-width:140px">Type of Equipment</th>
+      <th style="min-width:80px">Make</th>
+      <th style="min-width:70px">Model</th>
+      <th style="min-width:80px">Reg. No.</th>
+      <th style="min-width:65px">Coy No.</th>
+      <th style="min-width:40px">W</th>
+      <th style="min-width:40px">S</th>
+      <th style="min-width:40px">I</th>
+      <th style="min-width:40px">B/D</th>
+      <th class="left" style="min-width:100px">Remarks</th>
+    </tr></thead>
+    <tbody id="equip-body"></tbody>
+  </table>
+</div>
+<button class="add-btn" onclick="addEquip()" type="button">+ Add Equipment Row</button>
+
+<!-- ── SECTION 4: LABOUR ── -->
+<div class="sec-title">4 &mdash; Contractor's Labour Force</div>
+<div class="labour-grid">
+  <div class="labour-col">
+    <div class="col-head">
+      <span>Description</span><span>No.</span><span>Hrs</span>
+    </div>
+    <div id="labour-left"></div>
+  </div>
+  <div class="labour-col">
+    <div class="col-head">
+      <span>Description</span><span>No.</span><span>Hrs</span>
+    </div>
+    <div id="labour-right"></div>
+  </div>
+</div>
+
+<!-- ── SECTION 5: MATERIALS ── -->
+<div class="sec-title">5 &mdash; Material Deliveries <span class="badge">Delivery Note Ref. Added</span></div>
+<div class="tbl-wrap" style="padding:0">
+  <table class="tbl">
+    <thead><tr>
+      <th class="left" style="min-width:120px">Material</th>
+      <th class="left" style="min-width:150px">Source / Supplier</th>
+      <th style="min-width:70px">Quantity</th>
+      <th style="min-width:65px">Unit</th>
+      <th style="min-width:90px">DN / Ref. No.</th>
+      <th class="left" style="min-width:100px">Remarks</th>
+    </tr></thead>
+    <tbody id="mat-body"></tbody>
+  </table>
+</div>
+<button class="add-btn" onclick="addMat()" type="button">+ Add Material Row</button>
+
+<!-- ── SECTION 6: QUALITY ── -->
+<div class="sec-title">6 &mdash; Quality Control &amp; Testing <span class="badge">Added</span></div>
+<div class="row-grid" style="grid-template-columns:1fr 1fr">
+  <div class="fb">
+    <div class="fl">Tests Conducted Today</div>
+    <textarea id="quality_tests" rows="3" placeholder="e.g. Compaction test at Sta. 5+200 LHS — 98% MDD — PASS&#10;Slump test for culvert headwall — 85mm — PASS&#10;3 concrete cubes taken for 28-day test"></textarea>
+  </div>
+  <div class="fb">
+    <div class="fl">Lab Reference / Test Report No.</div>
+    <textarea id="lab_ref" rows="3" placeholder="e.g. LAB-2026-0147&#10;Leave blank if samples not yet sent to lab."></textarea>
+  </div>
+</div>
+
+<!-- ── SECTION 7: SAFETY ── -->
+<div class="sec-title">7 &mdash; Safety <span class="badge">Added</span></div>
+<div class="row-grid" style="grid-template-columns:1fr 1fr 1fr 1fr">
+  <div class="fb">
+    <div class="fl">Toolbox Talk</div>
+    <select id="toolbox">
+      <option value="">Select...</option>
+      <option>Conducted</option>
+      <option>Not conducted</option>
+    </select>
+  </div>
+  <div class="fb">
+    <div class="fl">Topic (if conducted)</div>
+    <input type="text" id="toolbox_topic" placeholder="e.g. Trench safety">
+  </div>
+  <div class="fb">
+    <div class="fl">PPE Compliance</div>
+    <select id="ppe">
+      <option value="">Select...</option>
+      <option>Full compliance</option>
+      <option>Minor violations — corrected</option>
+      <option>Significant violations — warning issued</option>
+      <option>Not inspected</option>
+    </select>
+  </div>
+  <div class="fb">
+    <div class="fl">Traffic Management</div>
+    <select id="traffic">
+      <option value="">Select...</option>
+      <option>Compliant</option>
+      <option>Partially compliant — corrected</option>
+      <option>Non-compliant — directed in writing</option>
+      <option>No live traffic interface today</option>
+    </select>
+  </div>
+</div>
+<div class="row-grid" style="grid-template-columns:1fr 1fr">
+  <div class="fb">
+    <div class="fl">Incidents / Near Misses</div>
+    <select id="incidents">
+      <option value="">Select...</option>
+      <option>No incidents</option>
+      <option>Near miss — no injury</option>
+      <option>First aid injury</option>
+      <option>Lost time injury</option>
+    </select>
+  </div>
+  <div class="fb">
+    <div class="fl">Incident Description (if any)</div>
+    <input type="text" id="incident_desc" placeholder="Who, what, where, action taken">
+  </div>
+</div>
+
+<!-- ── SECTION 8: NCR / INSTRUCTIONS ── -->
+<div class="sec-title">8 &mdash; NCRs, Defects &amp; Instructions Issued <span class="badge">Added</span></div>
+<div class="row-grid" style="grid-template-columns:1fr 1fr">
+  <div class="fb">
+    <div class="fl">NCRs Raised (number &amp; description)</div>
+    <textarea id="ncr" rows="3" placeholder="e.g. NCR-014 — Blinding concrete below spec at Sta. 7+450. Contractor directed to break out and relay.&#10;None if no NCRs today."></textarea>
+  </div>
+  <div class="fb">
+    <div class="fl">Instructions Issued to Contractor</div>
+    <textarea id="instructions" rows="3" placeholder="e.g. Directed contractor to dewater trench at Sta. 4+200 before concreting. Confirmed by Foreman Rashid Otieno."></textarea>
+  </div>
+</div>
+<div class="fb" style="padding:7px 12px;border-bottom:1px solid #e0e5ec">
+  <div class="fl">Defects / Observations (not yet NCR)</div>
+  <textarea id="defects" rows="2" style="width:100%;border:1px solid #c5d0dc;padding:5px;border-radius:2px;resize:vertical;background:#fafbfc;font-family:'Courier New',monospace;font-size:12px;color:#1a1a1a;outline:none" placeholder="e.g. Honeycombing on culvert wing wall at Sta. 6+100 — monitoring before decision on NCR."></textarea>
+</div>
+
+<!-- ── SECTION 9: GENERAL REMARKS ── -->
+<div class="sec-title">9 &mdash; General Remarks &amp; Observations</div>
+<div class="row-grid" style="grid-template-columns:1fr 1fr">
+  <div class="fb">
+    <div class="fl">Material Source Summary</div>
+    <textarea id="mat_summary" rows="3" placeholder="e.g. Sand from Malindi&#10;Cement from Bamburi 37-SLR&#10;Aggregates from Jomabani"></textarea>
+  </div>
+  <div class="fb">
+    <div class="fl">General Remarks</div>
+    <textarea id="general_remarks" rows="3" placeholder="e.g. Trucks counted by 1400hrs — 289 vehicles. Works progressing satisfactorily. KeNHA PMC joint inspection at 1500hrs."></textarea>
+  </div>
+</div>
+<div class="row-grid" style="grid-template-columns:1fr 1fr">
+  <div class="fb">
+    <div class="fl">Overall Progress <span class="req-star">*</span></div>
+    <select id="progress" class="req">
+      <option value="">Select...</option>
+      <option>Ahead of programme</option>
+      <option>On programme</option>
+      <option>Slightly behind — recoverable</option>
+      <option>Behind programme — contractor directed to accelerate</option>
+      <option>Works stopped</option>
+    </select>
+  </div>
+  <div class="fb"></div>
+</div>
+
+<!-- ── SECTION 10: SIGN-OFF ── -->
+<div class="sec-title">10 &mdash; Sign-Off</div>
+<div class="row-grid" style="grid-template-columns:1fr 1fr 1fr">
+  <div class="fb" style="padding-bottom:22px">
+    <div class="fl">Inspector's Name</div>
+    <input type="text" id="signoff_inspector" placeholder="Full name">
+    <div style="border-bottom:1px solid #1a1a1a;margin:22px 0 4px;width:85%"></div>
+    <div style="font-size:9px;color:#5a6e85">SIGNATURE &amp; DATE</div>
+  </div>
+  <div class="fb" style="padding-bottom:22px">
+    <div class="fl">Checked By</div>
+    <input type="text" id="checked_by" placeholder="Full name">
+    <div style="border-bottom:1px solid #1a1a1a;margin:22px 0 4px;width:85%"></div>
+    <div style="font-size:9px;color:#5a6e85">SIGNATURE &amp; DATE</div>
+  </div>
+  <div class="fb" style="padding-bottom:22px">
+    <div class="fl">Approved By</div>
+    <input type="text" id="approved_by" placeholder="Full name">
+    <div style="border-bottom:1px solid #1a1a1a;margin:22px 0 4px;width:85%"></div>
+    <div style="font-size:9px;color:#5a6e85">SIGNATURE &amp; DATE</div>
+  </div>
+</div>
+
+<!-- SUBMIT AREA -->
+<div class="submit-area">
+  <div class="err-msg" id="err-msg"></div>
+  <button class="btn-submit" id="btn-submit" onclick="submitForm()" type="button">&#9654; Submit Daily Inspection Report</button>
+  <button class="btn-print" onclick="window.print()" type="button">&#9113; Print / Save as PDF</button>
+  <div style="font-size:10px;color:#5a6e85;text-align:center">Fields marked <span style="color:#c0392b">*</span> are required before submission.</div>
+</div>
+
+</div><!-- /form-body -->
+</div><!-- /page -->
+
+<!-- SUCCESS OVERLAY -->
+<div class="success-box" id="success-box">
+  <div class="success-inner">
+    <h2>&#10003; Report Submitted</h2>
+    <p>Daily Inspection Report successfully recorded.</p>
+    <div class="ref" id="success-ref">DIR-001 &mdash; Loading...</div>
+    <p style="font-size:11px">A copy has been saved to the project records spreadsheet.<br>You may now print this report or submit a new one.</p>
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+      <button class="btn-new" onclick="window.print()">Print This Report</button>
+      <button class="btn-new" onclick="resetForm()" style="background:#1a3a5c">Submit New Report</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─────────────────────────────────────────────
+// CONFIGURATION — Replace with your deployed
+// Google Apps Script Web App URL after setup
+// ─────────────────────────────────────────────
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwyt0MXqhXuqMXNh1ITHC9eQlcJaPCUC7cxBs5OpiLKntDlXPIgKd3JgasFSGXq-7H7Jg/exec';
+
+// ─────────────────────────────────────────────
+// UTILITIES
+// ─────────────────────────────────────────────
+const DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+
+function setDay() {
+  const d = new Date(document.getElementById('date').value + 'T12:00:00');
+  document.getElementById('day').value = isNaN(d) ? '' : DAYS[d.getDay()];
+}
+
+function today() {
+  return new Date().toISOString().split('T')[0];
+}
+
+// ─────────────────────────────────────────────
+// DYNAMIC ROWS
+// ─────────────────────────────────────────────
+function addActivity() {
+  const row = document.createElement('div');
+  row.className = 'act-row';
+  row.style.cssText = 'display:grid;grid-template-columns:90px 90px 1fr;gap:0 10px;margin-bottom:6px;align-items:center';
+  row.innerHTML = `
+    <input type="text" placeholder="0+000" style="border:none;border-bottom:1px solid #c5d0dc;background:transparent;font-family:'Courier New',monospace;font-size:12px;color:#1a1a1a;outline:none;text-align:center;width:100%">
+    <input type="text" placeholder="0+000" style="border:none;border-bottom:1px solid #c5d0dc;background:transparent;font-family:'Courier New',monospace;font-size:12px;color:#1a1a1a;outline:none;text-align:center;width:100%">
+    <input type="text" placeholder="Describe activity..." style="border:none;border-bottom:1px solid #c5d0dc;background:transparent;font-family:'Courier New',monospace;font-size:12px;color:#1a1a1a;outline:none;width:100%">
+  `;
+  document.getElementById('act-rows').appendChild(row);
+}
+
+function addEquip() {
+  const tr = document.createElement('tr');
+  const units = [
+    '<input type="text" class="left" placeholder="e.g. Dumping Truck">',
+    '<input type="text" placeholder="Make">',
+    '<input type="text" placeholder="Model">',
+    '<input type="text" placeholder="KBS 620N">',
+    '<input type="text" placeholder="Coy No.">',
+    '<input type="number" min="0" max="24" step="0.5" placeholder="0">',
+    '<input type="number" min="0" max="24" step="0.5" placeholder="0">',
+    '<input type="number" min="0" max="24" step="0.5" placeholder="0">',
+    '<input type="number" min="0" max="24" step="0.5" placeholder="0">',
+    '<input type="text" class="left" placeholder="Remarks">'
+  ];
+  tr.innerHTML = units.map(u => `<td>${u}</td>`).join('');
+  document.getElementById('equip-body').appendChild(tr);
+}
+
+function addMat() {
+  const tr = document.createElement('tr');
+  tr.innerHTML = `
+    <td><input type="text" class="left" placeholder="e.g. Sand"></td>
+    <td><input type="text" class="left" placeholder="e.g. Malindi / Bamburi"></td>
+    <td><input type="number" min="0" step="0.1" placeholder="0"></td>
+    <td><select class="left" style="width:100%;border:none;background:transparent;font-family:'Courier New',monospace;font-size:11px;outline:none">
+      <option>m³</option><option>tonnes</option><option>bags</option>
+      <option>litres</option><option>nos</option><option>kg</option>
+      <option>m</option><option>m²</option>
+    </select></td>
+    <td><input type="text" placeholder="DN Ref."></td>
+    <td><input type="text" class="left" placeholder="Remarks"></td>
+  `;
+  document.getElementById('mat-body').appendChild(tr);
+}
+
+// ─────────────────────────────────────────────
+// LABOUR FORCE — preset trades
+// ─────────────────────────────────────────────
+const TRADES_LEFT = ['Supervisor','Foreman','Mechanic','Operator','Mason','Carpenter / Formwork','Steel Fixer'];
+const TRADES_RIGHT = ['Labourer (General)','Flagman / Marshal','Surveyor Assistant','Safety Officer','Concrete Gang','Driver','Sub-Contractor'];
+
+function buildLabour(trades, containerId) {
+  const container = document.getElementById(containerId);
+  trades.forEach(trade => {
+    const row = document.createElement('div');
+    row.className = 'labour-row';
+    row.innerHTML = `
+      <span class="labour-label">${trade}</span>
+      <input type="number" min="0" placeholder="0" data-trade="${trade}" data-field="no">
+      <input type="text" placeholder="9hrs" data-trade="${trade}" data-field="hrs">
+    `;
+    container.appendChild(row);
+  });
+}
+
+// ─────────────────────────────────────────────
+// DATA COLLECTION
+// ─────────────────────────────────────────────
+function val(id) {
+  const el = document.getElementById(id);
+  return el ? el.value.trim() : '';
+}
+
+function collectActivities() {
+  const rows = document.querySelectorAll('.act-row');
+  return Array.from(rows).map(row => {
+    const inputs = row.querySelectorAll('input');
+    return {
+      chainage_from: inputs[0].value.trim(),
+      chainage_to: inputs[1].value.trim(),
+      description: inputs[2].value.trim()
+    };
+  }).filter(r => r.description);
+}
+
+function collectEquipment() {
+  const rows = document.querySelectorAll('#equip-body tr');
+  return Array.from(rows).map(row => {
+    const inputs = row.querySelectorAll('input, select');
+    return {
+      type: inputs[0].value.trim(),
+      make: inputs[1].value.trim(),
+      model: inputs[2].value.trim(),
+      reg_no: inputs[3].value.trim(),
+      coy_no: inputs[4].value.trim(),
+      working: inputs[5].value.trim(),
+      standby: inputs[6].value.trim(),
+      idle: inputs[7].value.trim(),
+      breakdown: inputs[8].value.trim(),
+      remarks: inputs[9].value.trim()
+    };
+  }).filter(r => r.type);
+}
+
+function collectLabour() {
+  const results = [];
+  ['labour-left','labour-right'].forEach(id => {
+    const rows = document.getElementById(id).querySelectorAll('.labour-row');
+    rows.forEach(row => {
+      const inputs = row.querySelectorAll('input');
+      const label = row.querySelector('.labour-label').textContent;
+      const no = inputs[0].value.trim();
+      const hrs = inputs[1].value.trim();
+      if (no && no !== '0') results.push({ description: label, count: no, hours: hrs });
+    });
+  });
+  return results;
+}
+
+function collectMaterials() {
+  const rows = document.querySelectorAll('#mat-body tr');
+  return Array.from(rows).map(row => {
+    const inputs = row.querySelectorAll('input, select');
+    return {
+      material: inputs[0].value.trim(),
+      source: inputs[1].value.trim(),
+      quantity: inputs[2].value.trim(),
+      unit: inputs[3].value.trim(),
+      dn_ref: inputs[4].value.trim(),
+      remarks: inputs[5].value.trim()
+    };
+  }).filter(r => r.material);
+}
+
+function collectAll() {
+  return {
+    timestamp: new Date().toISOString(),
+    report_no: val('report_no'),
+    date: val('date'),
+    day: val('day'),
+    section: val('section'),
+    time_from: val('time_from'),
+    time_to: val('time_to'),
+    weather_am: val('weather_am'),
+    weather_pm: val('weather_pm'),
+    ir_no: val('ir_no'),
+    inspector: val('inspector'),
+    activities: collectActivities(),
+    equipment: collectEquipment(),
+    labour: collectLabour(),
+    materials: collectMaterials(),
+    quality_tests: val('quality_tests'),
+    lab_ref: val('lab_ref'),
+    toolbox: val('toolbox'),
+    toolbox_topic: val('toolbox_topic'),
+    ppe: val('ppe'),
+    traffic: val('traffic'),
+    incidents: val('incidents'),
+    incident_desc: val('incident_desc'),
+    ncr: val('ncr'),
+    instructions: val('instructions'),
+    defects: val('defects'),
+    mat_summary: val('mat_summary'),
+    general_remarks: val('general_remarks'),
+    progress: val('progress'),
+    signoff_inspector: val('signoff_inspector'),
+    checked_by: val('checked_by'),
+    approved_by: val('approved_by')
+  };
+}
+
+// ─────────────────────────────────────────────
+// VALIDATION
+// ─────────────────────────────────────────────
+function validate() {
+  const required = ['report_no','date','section','weather_am','weather_pm','inspector','progress'];
+  let ok = true;
+  required.forEach(id => {
+    const el = document.getElementById(id);
+    if (!el.value.trim()) {
+      el.classList.add('val-err');
+      ok = false;
+    } else {
+      el.classList.remove('val-err');
+    }
+  });
+  return ok;
+}
+
+// ─────────────────────────────────────────────
+// SUBMIT
+// ─────────────────────────────────────────────
+function submitForm() {
+  hideError();
+
+  if (!validate()) {
+    showError('Please fill in all required fields (marked in red) before submitting.');
+    return;
+  }
+
+  const btn = document.getElementById('btn-submit');
+  btn.disabled = true;
+  btn.textContent = 'Submitting...';
+
+  const data = collectAll();
+
+  fetch(SCRIPT_URL, {
+    method: 'POST',
+    mode: 'no-cors',
+    headers: { 'Content-Type': 'text/plain' },
+    body: JSON.stringify(data)
+  })
+  .then(() => {
+    document.getElementById('success-ref').textContent = data.report_no + ' — ' + data.date;
+    document.getElementById('success-box').style.display = 'flex';
+  })
+  .catch(() => {
+    showError('Submission failed — check your internet connection and try again. Your entries are still on screen.');
+  })
+  .finally(() => {
+    btn.disabled = false;
+    btn.textContent = '▶ Submit Daily Inspection Report';
+  });
+}
+
+function showError(msg) {
+  const el = document.getElementById('err-msg');
+  el.textContent = msg;
+  el.style.display = 'block';
+  el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function hideError() {
+  document.getElementById('err-msg').style.display = 'none';
+}
+
+function resetForm() {
+  document.getElementById('success-box').style.display = 'none';
+  document.getElementById('act-rows').innerHTML = '';
+  document.getElementById('equip-body').innerHTML = '';
+  document.getElementById('mat-body').innerHTML = '';
+  document.getElementById('labour-left').innerHTML = '';
+  document.getElementById('labour-right').innerHTML = '';
+  document.querySelectorAll('input:not([readonly]), select, textarea').forEach(el => el.value = '');
+  init();
+}
+
+// ─────────────────────────────────────────────
+// INITIALISE
+// ─────────────────────────────────────────────
+function init() {
+  document.getElementById('date').value = today();
+  setDay();
+  addActivity(); addActivity(); addActivity();
+  addEquip(); addEquip(); addEquip();
+  addMat(); addMat();
+  buildLabour(TRADES_LEFT, 'labour-left');
+  buildLabour(TRADES_RIGHT, 'labour-right');
+}
+
+init();
+</script>
+
+</body>
+</html>
