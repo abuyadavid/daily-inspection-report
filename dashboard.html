@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Daily Operations Dashboard — Mombasa–Mtwapa A7</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#0a2342;--navy2:#1a3a5c;
+  --teal:#1D9E75;--teal-lt:#E1F5EE;
+  --blue:#185FA5;--blue-lt:#E6F1FB;
+  --amber:#BA7517;--amber-lt:#FFF3DC;
+  --red:#A32D2D;--red-lt:#FCEBEB;
+  --green:#3B6D11;--green-lt:#EAF3DE;
+  --gray:#5F5E5A;--gray-lt:#F1EFE8;
+  --border:#dde4ef;--text:#1a1a1a;--text2:#4a6078;--text3:#8fa0b0;
+  --bg:#eef0f5;--surface:#fff;
+}
+body{font-family:'Courier New',Courier,monospace;font-size:12px;background:var(--bg);color:var(--text);min-height:100vh}
+.top{background:var(--navy);padding:0 18px;display:flex;justify-content:space-between;align-items:center;height:48px;position:sticky;top:0;z-index:100;border-bottom:2px solid var(--teal)}
+.top-title{color:#fff;font-size:13px;font-weight:700}
+.top-sub{color:rgba(255,255,255,0.5);font-size:9px;margin-top:1px}
+.badge{background:var(--teal);color:#fff;font-size:8px;font-weight:700;padding:2px 7px;border-radius:3px;margin-left:10px}
+.top-right{display:flex;align-items:center;gap:12px;font-size:10px;color:rgba(255,255,255,0.7)}
+.dot{width:6px;height:6px;background:#1D9E75;border-radius:50%;display:inline-block;margin-right:4px;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+.nav{background:var(--navy2);display:flex;padding:0 18px;border-bottom:1px solid rgba(255,255,255,0.06)}
+.tab{padding:9px 14px;font-size:10px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:rgba(255,255,255,0.35);cursor:pointer;border-bottom:2px solid transparent;transition:all 0.15s}
+.tab.active{color:#fff;border-bottom-color:var(--teal)}
+.tab:hover:not(.active){color:rgba(255,255,255,0.6)}
+.page{padding:13px 18px 40px;display:none}
+.page.active{display:block}
+.card{background:var(--surface);border:0.5px solid var(--border);border-radius:9px;padding:13px 15px;margin-bottom:11px}
+.chd{font-size:9px;font-weight:700;letter-spacing:0.09em;text-transform:uppercase;color:var(--text2);margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+.badge-s{font-size:8px;font-weight:700;padding:2px 6px;border-radius:6px}
+.b-red{background:var(--red-lt);color:var(--red)}.b-green{background:var(--teal-lt);color:var(--green)}.b-blue{background:var(--blue-lt);color:var(--blue)}
+.kpirow{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:11px}
+.kpi{background:var(--surface);border:0.5px solid var(--border);border-radius:9px;padding:12px 14px}
+.kpil{font-size:9px;font-weight:700;letter-spacing:0.09em;text-transform:uppercase;color:var(--text2);margin-bottom:5px}
+.kpiv{font-size:22px;font-weight:700;color:var(--text);line-height:1}
+.kpiv.blue{color:var(--blue)}.kpiv.green{color:var(--green)}.kpiv.red{color:var(--red)}.kpiv.amber{color:var(--amber)}
+.kpis{font-size:9px;color:var(--text3);margin-top:3px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-bottom:11px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:11px;margin-bottom:11px}
+.g21{display:grid;grid-template-columns:2fr 1fr;gap:11px;margin-bottom:11px}
+.ch{height:200px;position:relative}
+.tbl{width:100%;border-collapse:collapse;font-size:10px;margin-top:8px}
+.tbl th{background:var(--navy2);color:#fff;padding:5px 8px;font-size:8px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase}
+.tbl th.r{text-align:right}
+.tbl td{padding:5px 8px;border-bottom:0.5px solid var(--border)}
+.tbl tbody tr:hover td{background:#f5f8fc}
+.tbl td.r{text-align:right;font-variant-numeric:tabular-nums}
+.row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:0.5px solid var(--border);font-size:11px}
+.row:last-child{border-bottom:none}
+.row-l{font-weight:500}.row-v{font-weight:700}
+.alert{display:flex;gap:8px;padding:8px 12px;border-radius:6px;margin-bottom:6px;font-size:10px;line-height:1.4}
+.alert-red{background:var(--red-lt);color:var(--red)}.alert-amber{background:var(--amber-lt);color:var(--amber)}.alert-green{background:var(--teal-lt);color:var(--green)}
+.loading{text-align:center;padding:20px;color:var(--text2);font-size:10px}
+.err{background:var(--red-lt);color:var(--red);padding:8px 12px;border-radius:6px;font-size:10px;margin-bottom:11px;display:none}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <div>
+    <div class="top-title">Lot 1: Mombasa–Mtwapa A7 — Daily Operations Dashboard <div class="badge">LIVE</div></div>
+    <div class="top-sub">Progressive data from site daily inspection reports | SARI Consulting JV</div>
+  </div>
+  <div class="top-right">
+    <div><span class="dot"></span><span id="upd">Connecting...</span></div>
+    <div id="cnt" style="font-size:9px;color:rgba(255,255,255,0.3)"></div>
+  </div>
+</div>
+
+<div class="nav">
+  <div class="tab active" id="t-daily" onclick="tab('daily')">Daily Overview</div>
+  <div class="tab" id="t-labour" onclick="tab('labour')">Labour & Workforce</div>
+  <div class="tab" id="t-equipment" onclick="tab('equipment')">Equipment & Plant</div>
+  <div class="tab" id="t-activities" onclick="tab('activities')">Activities & Progress</div>
+  <div class="tab" id="t-issues" onclick="tab('issues')">Issues, NCRs & Safety</div>
+</div>
+
+<!-- TAB 1 -->
+<div class="page active" id="tab-daily">
+  <div class="err" id="err"></div>
+  <div class="kpirow">
+    <div class="kpi"><div class="kpil">DIR Reports Submitted</div><div class="kpiv blue" id="kd-reports">—</div><div class="kpis">cumulative entries</div></div>
+    <div class="kpi"><div class="kpil">Report Frequency</div><div class="kpiv" id="kd-freq">—</div><div class="kpis">avg days between</div></div>
+    <div class="kpi"><div class="kpil">Last Submission</div><div class="kpiv" style="font-size:14px;padding-top:5px" id="kd-last">—</div><div class="kpis" id="kd-last-when">—</div></div>
+    <div class="kpi"><div class="kpil">Active Inspectors</div><div class="kpiv green" id="kd-insp">—</div><div class="kpis">site engineers</div></div>
+    <div class="kpi"><div class="kpil">Data Span</div><div class="kpiv" style="font-size:13px;padding-top:5px" id="kd-span">—</div><div class="kpis">date range</div></div>
+  </div>
+
+  <div class="g21">
+    <div class="card">
+      <div class="chd">Daily reporting trends</div>
+      <div class="ch"><canvas id="timeline"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="chd">Reporting statistics</div>
+      <div class="row"><div class="row-l">Total reports</div><div class="row-v" id="stats-total">—</div></div>
+      <div class="row"><div class="row-l">Days covered</div><div class="row-v" id="stats-days">—</div></div>
+      <div class="row"><div class="row-l">Coverage %</div><div class="row-v" id="stats-pct">—</div></div>
+      <div class="row"><div class="row-l">Days since last</div><div class="row-v" id="stats-last">—</div></div>
+      <div class="row"><div class="row-l">Most active day</div><div class="row-v" id="stats-active">—</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="chd">Recent submissions (last 5 reports)</div>
+    <table class="tbl">
+      <thead><tr><th style="width:60px">Report</th><th>Date</th><th>Inspector</th><th>Section</th><th>Chainage</th><th class="r">Labour</th><th class="r">Equipment</th><th>Status</th></tr></thead>
+      <tbody id="recent"><tr><td colspan="8" class="loading">Loading...</td></tr></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- TAB 2 -->
+<div class="page" id="tab-labour">
+  <div class="kpirow">
+    <div class="kpi"><div class="kpil">Total Labour Days</div><div class="kpiv green" id="kl-total">—</div><div class="kpis">workers logged</div></div>
+    <div class="kpi"><div class="kpil">Average Daily Workforce</div><div class="kpiv" id="kl-avg">—</div><div class="kpis">per report day</div></div>
+    <div class="kpi"><div class="kpil">Peak Labour Day</div><div class="kpiv amber" id="kl-max">—</div><div class="kpis">highest single day</div></div>
+    <div class="kpi"><div class="kpil">Toolbox Talks</div><div class="kpiv" id="kl-tb">—</div><div class="kpis">conducted & logged</div></div>
+    <div class="kpi"><div class="kpil">PPE Violations</div><div class="kpiv red" id="kl-ppe">—</div><div class="kpis">reported</div></div>
+  </div>
+
+  <div class="g21">
+    <div class="card">
+      <div class="chd">Labour workforce trend (last 15 reports)</div>
+      <div class="ch"><canvas id="labour"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="chd">Labour analysis</div>
+      <div id="labour-summary"><div class="loading">Analyzing...</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="chd">Labour data (last 10 reports)</div>
+    <table class="tbl">
+      <thead><tr><th style="width:60px">Report</th><th>Date</th><th class="r">Workers</th><th>Toolbox</th><th>PPE</th><th>Notes</th></tr></thead>
+      <tbody id="labour-tbl"><tr><td colspan="6" class="loading">Loading...</td></tr></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- TAB 3 -->
+<div class="page" id="tab-equipment">
+  <div class="kpirow">
+    <div class="kpi"><div class="kpil">Equipment Types</div><div class="kpiv blue" id="ke-types">—</div><div class="kpis">different plant</div></div>
+    <div class="kpi"><div class="kpil">Equipment Days</div><div class="kpiv green" id="ke-total">—</div><div class="kpis">cumulative usage</div></div>
+    <div class="kpi"><div class="kpil">Avg Daily Fleet</div><div class="kpiv" id="ke-avg">—</div><div class="kpis">pieces per day</div></div>
+    <div class="kpi"><div class="kpil">Breakdown Days</div><div class="kpiv red" id="ke-break">—</div><div class="kpis">downtime logged</div></div>
+    <div class="kpi"><div class="kpil">Most Used</div><div class="kpiv amber" id="ke-active">—</div><div class="kpis">top equipment</div></div>
+  </div>
+
+  <div class="g21">
+    <div class="card">
+      <div class="chd">Equipment utilisation (last 15 reports)</div>
+      <div class="ch"><canvas id="equipment"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="chd">Equipment summary</div>
+      <div id="equip-summary"><div class="loading">Analyzing...</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="chd">Equipment fleet (recent reports)</div>
+    <table class="tbl">
+      <thead><tr><th style="width:60px">Report</th><th>Equipment</th><th>Reg No.</th><th class="r">Working hrs</th><th class="r">Breakdown hrs</th><th>Notes</th></tr></thead>
+      <tbody id="equip-tbl"><tr><td colspan="6" class="loading">Loading...</td></tr></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- TAB 4 -->
+<div class="page" id="tab-activities">
+  <div class="kpirow">
+    <div class="kpi"><div class="kpil">Activity Records</div><div class="kpiv blue" id="ka-count">—</div><div class="kpis">logged activities</div></div>
+    <div class="kpi"><div class="kpil">Chainage Covered</div><div class="kpiv green" id="ka-chainage">—</div><div class="kpis">km of road reported</div></div>
+    <div class="kpi"><div class="kpil">Materials Deliveries</div><div class="kpiv" id="ka-materials">—</div><div class="kpis">logged entries</div></div>
+    <div class="kpi"><div class="kpil">Quality Tests</div><div class="kpiv" id="ka-quality">—</div><div class="kpis">conducted</div></div>
+    <div class="kpi"><div class="kpil">Progress Status</div><div class="kpiv" id="ka-status">—</div><div class="kpis">most common report</div></div>
+  </div>
+
+  <div class="g2">
+    <div class="card">
+      <div class="chd">Progress status distribution</div>
+      <div class="ch"><canvas id="progress"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="chd">Progress summary</div>
+      <div class="row"><div class="row-l">On programme</div><div class="row-v" id="prog-on">—</div></div>
+      <div class="row"><div class="row-l">Slightly behind</div><div class="row-v" id="prog-slight">—</div></div>
+      <div class="row"><div class="row-l">Behind</div><div class="row-v red" id="prog-behind">—</div></div>
+      <div class="row"><div class="row-l">Ahead</div><div class="row-v green" id="prog-ahead">—</div></div>
+      <div class="row"><div class="row-l">Unreported</div><div class="row-v" id="prog-unrep">—</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="chd">Chainage activity map (last 15 reports)</div>
+    <div id="chainage-map"><div class="loading">Building map...</div></div>
+  </div>
+</div>
+
+<!-- TAB 5 -->
+<div class="page" id="tab-issues">
+  <div class="kpirow">
+    <div class="kpi"><div class="kpil">NCRs Raised</div><div class="kpiv red" id="kn-ncr">—</div><div class="kpis">from daily reports</div></div>
+    <div class="kpi"><div class="kpil">Safety Incidents</div><div class="kpiv red" id="kn-safety">—</div><div class="kpis">logged</div></div>
+    <div class="kpi"><div class="kpil">Instructions Issued</div><div class="kpiv blue" id="kn-instr">—</div><div class="kpis">to contractor</div></div>
+    <div class="kpi"><div class="kpil">Defects Noted</div><div class="kpiv amber" id="kn-defects">—</div><div class="kpis">quality issues</div></div>
+    <div class="kpi"><div class="kpil">Traffic Issues</div><div class="kpiv amber" id="kn-traffic">—</div><div class="kpis">reported</div></div>
+  </div>
+
+  <div class="g3">
+    <div class="card">
+      <div class="chd">NCRs raised</div>
+      <div id="ncr-list"><div class="loading">Loading...</div></div>
+    </div>
+    <div class="card">
+      <div class="chd">Safety incidents</div>
+      <div id="safety-list"><div class="loading">Loading...</div></div>
+    </div>
+    <div class="card">
+      <div class="chd">Defects noted</div>
+      <div id="defects-list"><div class="loading">Loading...</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="chd">Instructions issued (recent)</div>
+    <table class="tbl">
+      <thead><tr><th style="width:60px">Report</th><th>Date</th><th>Inspector</th><th>Instruction</th></tr></thead>
+      <tbody id="instr-tbl"><tr><td colspan="4" class="loading">Loading...</td></tr></tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+const SHEET_ID='128q1ZiHo-UO9aW0VovohiqmlmZpxTGbgw-NcVqeCCz4';
+const CSV_URL=`https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=Reports`;
+let timelineChart, labourChart, equipChart, progChart;
+
+function tab(n){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('t-'+n).classList.add('active');
+  document.getElementById('tab-'+n).classList.add('active');
+}
+
+function s(id,v){const e=document.getElementById(id);if(e)e.textContent=v;}
+
+function load(){
+  fetch(CSV_URL).then(r=>{if(!r.ok)throw new Error('Sheet not public');return r.text();})
+    .then(csv=>{
+      const {data}=Papa.parse(csv,{header:true,skipEmptyLines:true});
+      if(!data.length){document.getElementById('err').textContent='Sheet empty — submit your first report.';document.getElementById('err').style.display='block';return;}
+      proc(data);
+      s('upd','Updated: '+new Date().toLocaleTimeString());
+      s('cnt',data.length+' reports');
+    }).catch(e=>{document.getElementById('err').textContent='Share Sheet publicly. Error: '+e.message;document.getElementById('err').style.display='block';});
+}
+
+function proc(rows){
+  const n=rows.length;
+  let lab_tot=0,lab_max=0,lab_cnt=0;
+  let eq_types=new Set(),eq_tot=0,eq_break=0;
+  let act_cnt=0,ncr_cnt=0,safety_cnt=0,instr_cnt=0,qual_cnt=0,def_cnt=0,traf_cnt=0;
+  let tb_cnt=0,ppe_cnt=0;
+  let ch_min=Infinity,ch_max=0;
+  let prog_on=0,prog_slight=0,prog_behind=0,prog_ahead=0;
+  let mat_cnt=0;
+  let insp_set=new Set();
+
+  rows.forEach(r=>{
+    const lab_m=(r['Labour']||'').match(/:(\d+)\s*@/g)||[];
+    if(lab_m.length){
+      const sum=lab_m.reduce((a,x)=>a+parseInt(x),0);
+      lab_tot+=sum;lab_cnt++;
+      if(sum>lab_max)lab_max=sum;
+    }
+    (r['Equipment']||'').split('|').forEach(e=>{if(e.trim()){eq_types.add(e.trim().split(' ')[0]);eq_tot++;}});
+    if((r['Equipment']||'').toLowerCase().includes('breakdown'))eq_break++;
+    (r['Activities']||'').split('|').forEach(a=>{if(a.trim())act_cnt++;});
+    const cf=parseFloat(r['Chainage From']||0);const ct=parseFloat(r['Chainage To']||0);
+    if(cf)ch_min=Math.min(ch_min,cf);if(ct)ch_max=Math.max(ch_max,ct);
+    const ncr=(r['NCRs Raised']||'');if(ncr&&!ncr.toLowerCase().includes('none')&&ncr.trim()&&ncr!=='-'){const m=ncr.match(/NCR-\d+/gi);if(m)ncr_cnt+=m.length;}
+    if((r['Incidents']||'').toLowerCase().match(/injury|lost/))safety_cnt++;
+    if((r['Instructions Issued']||'').trim()&&r['Instructions Issued']!=='-')instr_cnt++;
+    if((r['Quality Tests']||'').trim()&&r['Quality Tests']!=='-')qual_cnt++;
+    if((r['Defects Observed']||'').trim()&&r['Defects Observed']!=='-')def_cnt++;
+    if((r['Traffic']||'').toLowerCase().includes('non-compliant')||r['Traffic']||''.includes('issue'))traf_cnt++;
+    if((r['Toolbox Talk']||'').toLowerCase()==='conducted')tb_cnt++;
+    if((r['PPE']||'').toLowerCase().includes('violation'))ppe_cnt++;
+    const prog=(r['Progress']||'').toLowerCase();
+    if(prog.includes('on'))prog_on++;else if(prog.includes('slightly'))prog_slight++;else if(prog.includes('behind'))prog_behind++;else if(prog.includes('ahead'))prog_ahead++;
+    if((r['Materials']||'').trim())mat_cnt++;
+    if(r['Inspector'])insp_set.add(r['Inspector']);
+  });
+
+  const first=new Date(rows[0]['Date']||new Date());
+  const last=new Date(rows[n-1]['Date']||new Date());
+  const span=Math.round((last-first)/(1000*86400));
+
+  // Daily
+  s('kd-reports',n);
+  s('kd-freq',n>1?(span/(n-1)).toFixed(1)+' days':'—');
+  s('kd-last',rows[n-1]['Report No.']||'—');
+  s('kd-last-when',last.toLocaleDateString());
+  s('kd-insp',insp_set.size);
+  s('kd-span',first.toLocaleDateString()+' to '+last.toLocaleDateString());
+  s('stats-total',n);s('stats-days',span);s('stats-pct',(n/60*100).toFixed(0)+'%');
+  s('stats-last',Math.round((new Date()-last)/(1000*86400))+' days');
+
+  // Labour
+  s('kl-total',lab_tot);s('kl-avg',lab_cnt>0?Math.round(lab_tot/lab_cnt):0);s('kl-max',lab_max);
+  s('kl-tb',tb_cnt);s('kl-ppe',ppe_cnt);
+
+  // Equipment
+  s('ke-types',eq_types.size);s('ke-total',eq_tot);s('ke-avg',n>0?(eq_tot/n).toFixed(1):0);s('ke-break',eq_break);
+
+  // Activities
+  s('ka-count',act_cnt);s('ka-chainage',isFinite(ch_max-ch_min)?(ch_max-ch_min).toFixed(2)+' km':'—');
+  s('ka-materials',mat_cnt);s('ka-quality',qual_cnt);s('ka-status',prog_on>prog_behind?'On programme':'Behind');
+
+  // Progress
+  s('prog-on',prog_on);s('prog-slight',prog_slight);s('prog-behind',prog_behind);s('prog-ahead',prog_ahead);
+  s('prog-unrep',Math.max(0,60-n));
+
+  // Issues
+  s('kn-ncr',ncr_cnt);s('kn-safety',safety_cnt);s('kn-instr',instr_cnt);s('kn-defects',def_cnt);s('kn-traffic',traf_cnt);
+
+  // Charts
+  renderTimeline(rows);renderLabour(rows);renderEquip(rows);renderProg(rows);
+  
+  // Tables & summaries
+  renderRecent(rows);renderLabourTbl(rows);renderEquipTbl(rows);
+  renderNCRList(rows);renderSafetyList(rows);renderDefectsList(rows);
+  renderInstrTbl(rows);renderLabourSummary(rows);renderEquipSummary(rows);renderChainageMap(rows);
+}
+
+function renderTimeline(rows){
+  if(timelineChart)timelineChart.destroy();
+  const dg={};
+  rows.forEach(r=>{
+    const d=(r['Date']||'').split(' ')[0];
+    dg[d]=(dg[d]||0)+1;
+  });
+  const l=Object.keys(dg).sort(),d=l.map(x=>dg[x]);
+  timelineChart=new Chart(document.getElementById('timeline'),{
+    type:'line',data:{labels:l,datasets:[{label:'Reports',data:d,borderColor:'var(--teal)',backgroundColor:'rgba(29,158,117,0.1)',borderWidth:2,fill:true,tension:0.3}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{font:{size:9}}},x:{ticks:{font:{size:8}}}}}
+  });
+}
+
+function renderLabour(rows){
+  if(labourChart)labourChart.destroy();
+  const recent=rows.slice(-15);
+  const l=recent.map((r,i)=>r['Report No.']||i);
+  const d=recent.map(r=>{const m=(r['Labour']||'').match(/:(\d+)\s*@/g)||[];return m.reduce((a,x)=>a+parseInt(x),0);});
+  labourChart=new Chart(document.getElementById('labour'),{
+    type:'bar',data:{labels:l,datasets:[{label:'Daily workers',data:d,backgroundColor:'var(--blue)',borderRadius:3}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{ticks:{font:{size:9}}},x:{ticks:{font:{size:8}}}}}
+  });
+}
+
+function renderEquip(rows){
+  if(equipChart)equipChart.destroy();
+  const recent=rows.slice(-15);
+  const l=recent.map((r,i)=>r['Report No.']||i);
+  const d=recent.map(r=>(r['Equipment']||'').split('|').filter(e=>e.trim()).length);
+  equipChart=new Chart(document.getElementById('equipment'),{
+    type:'line',data:{labels:l,datasets:[{label:'Equipment',data:d,borderColor:'var(--teal)',backgroundColor:'rgba(29,158,117,0.1)',borderWidth:2,fill:true,tension:0.3}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{font:{size:9}}},x:{ticks:{font:{size:8}}}}}
+  });
+}
+
+function renderProg(rows){
+  if(progChart)progChart.destroy();
+  const c={};
+  rows.forEach(r=>{const p=(r['Progress']||'Unknown').substring(0,15);c[p]=(c[p]||0)+1;});
+  const l=Object.keys(c),d=Object.values(c);
+  const cols=l.map(x=>x.includes('On')?'var(--green)':x.includes('Slightly')?'var(--amber)':x.includes('Behind')?'var(--red)':'var(--gray)');
+  progChart=new Chart(document.getElementById('progress'),{
+    type:'doughnut',data:{labels:l,datasets:[{data:d,backgroundColor:cols}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{font:{size:9},padding:8}}}}
+  });
+}
+
+function renderRecent(rows){
+  const r=rows.slice(-5).reverse();
+  document.getElementById('recent').innerHTML=r.map(x=>{
+    const l=(x['Labour']||'').match(/:(\d+)\s*@/g)||[];
+    const lt=l.reduce((a,y)=>a+parseInt(y),0);
+    const e=(x['Equipment']||'').split('|').filter(z=>z.trim()).length;
+    return `<tr><td>${x['Report No.']||'—'}</td><td>${x['Date']||'—'}</td><td>${x['Inspector']||'—'}</td><td>${x['Section']||'—'}</td><td>${x['Chainage From']||'—'}–${x['Chainage To']||'—'}</td><td class="r">${lt}</td><td class="r">${e}</td><td><span style="font-size:8px;font-weight:700;padding:2px 6px;border-radius:6px;background:var(--teal-lt);color:var(--green)">${x['Progress']||'—'}</span></td></tr>`;
+  }).join('');
+}
+
+function renderLabourTbl(rows){
+  const r=rows.slice(-10).reverse();
+  document.getElementById('labour-tbl').innerHTML=r.map(x=>{
+    const m=(x['Labour']||'').match(/:(\d+)\s*@/g)||[];
+    const t=m.reduce((a,y)=>a+parseInt(y),0);
+    return `<tr><td>${x['Report No.']||'—'}</td><td>${x['Date']||'—'}</td><td class="r">${t}</td><td><span style="font-size:8px;font-weight:700;padding:2px 6px;border-radius:6px;${(x['Toolbox Talk']||'').toLowerCase()==='conducted'?'background:var(--teal-lt);color:var(--green)':'background:var(--amber-lt);color:var(--amber)'}">${(x['Toolbox Talk']||'').toLowerCase()==='conducted'?'Yes':'No'}</span></td><td><span style="font-size:8px;font-weight:700;padding:2px 6px;border-radius:6px;${(x['PPE']||'').toLowerCase().includes('violation')?'background:var(--red-lt);color:var(--red)':'background:var(--teal-lt);color:var(--green)'}">${(x['PPE']||'').toLowerCase().includes('violation')?'Issue':'OK'}</span></td><td>${(x['General Remarks']||'—').substring(0,40)}</td></tr>`;
+  }).join('');
+}
+
+function renderEquipTbl(rows){
+  let h='';
+  rows.slice(-10).reverse().forEach(x=>{
+    (x['Equipment']||'').split('|').forEach(e=>{
+      if(e.trim())h+=`<tr><td>${x['Report No.']||'—'}</td><td>${e.trim()}</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>`;
+    });
+  });
+  document.getElementById('equip-tbl').innerHTML=h||'<tr><td colspan="6" class="loading">No equipment logged</td></tr>';
+}
+
+function renderNCRList(rows){
+  let h='';
+  rows.forEach(x=>{
+    const ncr=(x['NCRs Raised']||'');
+    if(ncr&&!ncr.toLowerCase().includes('none')&&ncr.trim()&&ncr!=='-'){
+      h+=`<div class="alert alert-red"><span style="font-weight:700">!</span><div><strong>${x['Report No.']}</strong><br>${ncr.substring(0,80)}</div></div>`;
+    }
+  });
+  document.getElementById('ncr-list').innerHTML=h||'<div style="color:var(--green);font-size:10px;padding:8px">✓ No NCRs raised</div>';
+}
+
+function renderSafetyList(rows){
+  let h='';
+  rows.reverse().slice(0,10).forEach(x=>{
+    if((x['Incidents']||'').toLowerCase().match(/injury|lost/i)){
+      h+=`<div class="alert alert-red"><span style="font-weight:700">⚠</span><div><strong>${x['Report No.']}</strong><br>${(x['Incident Desc']||x['Incidents']).substring(0,80)}</div></div>`;
+    }
+  });
+  document.getElementById('safety-list').innerHTML=h||'<div style="color:var(--green);font-size:10px;padding:8px">✓ No incidents reported</div>';
+}
+
+function renderDefectsList(rows){
+  let h='';
+  rows.reverse().slice(0,10).forEach(x=>{
+    if((x['Defects Observed']||'').trim()&&x['Defects Observed']!=='-'){
+      h+=`<div class="alert alert-amber"><span style="font-weight:700">△</span><div><strong>${x['Report No.']}</strong><br>${x['Defects Observed'].substring(0,80)}</div></div>`;
+    }
+  });
+  document.getElementById('defects-list').innerHTML=h||'<div style="color:var(--text2);font-size:10px;padding:8px">No defects noted</div>';
+}
+
+function renderInstrTbl(rows){
+  let h='';
+  rows.slice(-5).reverse().forEach(x=>{
+    if((x['Instructions Issued']||'').trim()&&x['Instructions Issued']!=='-'){
+      h+=`<tr><td>${x['Report No.']||'—'}</td><td>${x['Date']||'—'}</td><td>${x['Inspector']||'—'}</td><td>${x['Instructions Issued'].substring(0,60)}</td></tr>`;
+    }
+  });
+  document.getElementById('instr-tbl').innerHTML=h||'<tr><td colspan="4" class="loading">No instructions issued</td></tr>';
+}
+
+function renderLabourSummary(rows){
+  let trades={};
+  rows.forEach(x=>{
+    (x['Labour']||'').split('|').forEach(t=>{
+      const m=t.match(/(\w+):\s*(\d+)/i);
+      if(m){const tr=m[1],ct=parseInt(m[2]);trades[tr]=(trades[tr]||0)+ct;}
+    });
+  });
+  const sorted=Object.entries(trades).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  document.getElementById('labour-summary').innerHTML=sorted.map(([t,c])=>`<div style="padding:6px 0;border-bottom:0.5px solid var(--border);display:flex;justify-content:space-between;font-size:10px"><div>${t}</div><div style="font-weight:700">${c}</div></div>`).join('')||'<div class="loading">No labour data</div>';
+}
+
+function renderEquipSummary(rows){
+  let eq={};
+  rows.forEach(x=>{
+    (x['Equipment']||'').split('|').forEach(e=>{
+      const t=e.trim().split(' ')[0];
+      if(t)eq[t]=(eq[t]||0)+1;
+    });
+  });
+  const sorted=Object.entries(eq).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  document.getElementById('equip-summary').innerHTML=sorted.map(([t,c])=>`<div style="padding:6px 0;border-bottom:0.5px solid var(--border);display:flex;justify-content:space-between;font-size:10px"><div>${t}</div><div style="font-weight:700">${c}</div></div>`).join('')||'<div class="loading">No equipment data</div>';
+}
+
+function renderChainageMap(rows){
+  let ch=new Map();
+  rows.reverse().slice(0,15).forEach(x=>{
+    const cf=x['Chainage From']||'',ct=x['Chainage To']||'';
+    if(cf&&ct){const k=cf+'-'+ct;ch.set(k,(ch.get(k)||0)+1);}
+  });
+  const sorted=[...ch.entries()].sort((a,b)=>b[1]-a[1]).slice(0,8);
+  document.getElementById('chainage-map').innerHTML=sorted.map(([c,cnt])=>`<div style="padding:6px 0;display:flex;justify-content:space-between;align-items:center;font-size:10px"><div style="font-family:monospace">${c}</div><div style="flex:1;margin:0 10px;height:6px;background:var(--gray-lt);border-radius:3px"><div style="height:100%;background:var(--blue);border-radius:3px;width:${Math.min(100,cnt*100/sorted[0][1])}%"></div></div><div>${cnt} reports</div></div>`).join('')||'<div class="loading">No chainage data</div>';
+}
+
+load();setInterval(load,300000);
+</script>
+</body>
+</html>
